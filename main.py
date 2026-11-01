@@ -21,12 +21,27 @@ def data_cleaning(data):
         data["Year"] = data["Year"].astype(int)
     return data
 
+def best_year(data):
+    if data is not None:
+        grouped_data = data.groupby("Year")["Global_Sales"].sum()
+        known_years = grouped_data.drop(index=0, errors="ignore")
+        top_year = known_years.idxmax()
+        top_sales = known_years.max()
+        unknown_years = data["Year"].eq(0)
+        unknown_count = int(unknown_years.sum())
+        unknown_sales = data.loc[unknown_years, "Global_Sales"].sum()
+        return top_year, top_sales, unknown_count, unknown_sales
+    else:
+        print("No Data Provided Unable to Group")
 
 def main():
         data = load_data(file_path)
         data = data_cleaning(data)
+        year_analysis = best_year(data)
         if data is not None:
-            print(data.head())
+            top_year, top_sales, unknown_count, unknown_sales = year_analysis
+            print(f"Top year: {top_year} (global sales: {top_sales:.2f} million)")
+            print(f"Unknown years: {unknown_count} games " f"({unknown_sales:.2f} million global sales)")
         else:
             print("Data loading failed. Please check the file path and contents.")
 
