@@ -1,0 +1,38 @@
+[project]
+name = "vgsales"
+version = "0.1.0"
+description = "Video game sales pipeline: CSV -> DuckDB bronze/silver/gold -> SQL analyses and report"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=2.0.1",
+    "matplotlib>=3.11.2",
+    "pandas>=3.1.2",
+]
+
+[project.scripts]
+vgsales = "vgsales.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vgsales"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: smoke tests that use the full CSV"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]
