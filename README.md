@@ -1,6 +1,6 @@
 # Video Game Sales Analysis
 
-A small data engineering pipeline built on the Kaggle "Video Game Sales" dataset (16,598 games, 1980-2020). It loads the raw CSV into a local DuckDB warehouse using a medallion layout (bronze, silver, gold), models the cleaned data as a star schema, checks data quality, runs SQL analyses and writes a findings report with charts. One command rebuilds everything, and re-running it gives the same result.
+A small data engineering pipeline built on the Kaggle "Video Game Sales" dataset (16,598 game releases, where a release is one game on one platform, 1980-2020). It loads the raw CSV into a local DuckDB warehouse using a medallion layout (bronze, silver, gold), models the cleaned data as a star schema, checks data quality, runs SQL analyses and writes a findings report with charts. One command rebuilds everything, and re-running it gives the same result.
 
 ## Architecture
 
@@ -45,7 +45,7 @@ Design choices worth noting:
 - **Idempotent**: every table is built with `CREATE OR REPLACE`, so repeated runs are safe.
 - **SQL kept in `.sql` files**, not buried in Python, so the modelling is easy to review.
 - **No fake values**: unknown years stay `NULL` (nullable `Int64`) instead of a `0` placeholder, and missing publishers become `Unknown`.
-- **Incomplete years flagged**: the data was scraped in 2016, so 2017 onwards has only 4 rows. Those are flagged `is_incomplete_year` and excluded from year-based analyses.
+- **Incomplete years flagged**: the data was scraped part-way through 2016, so 2016 is only partly covered and 2017 onwards has just 4 rows. Those are flagged `is_incomplete_year` and excluded from year-based analyses.
 
 ## Key findings
 
@@ -53,7 +53,7 @@ Full tables are in [`reports/findings.md`](reports/findings.md). Sales are in mi
 
 - **2008 was the best year**, with 678.90 million global sales (complete years only). 271 games have no release year (100.08 million sales) and are reported separately.
 - **Genre tastes differ by region**: Role-Playing is 27.3% of Japanese sales but only 7.5% of North American sales, while Shooter is 13.3% in North America and 3.0% in Japan.
-- **Platform lifecycles**: the PS2 sold the most (1,233 million), peaking in 2004. The PS4 is the only current-generation console in the top 10, and its data stops in 2016.
+- **Platform lifecycles**: the PS2 sold the most (1,233 million), peaking in 2004. Platforms still on sale when the data was collected (X360, PS3, 3DS, PS4) have understated totals because their later years are cut off.
 - **Nintendo is the largest publisher** at 20.0% of global sales, followed by Electronic Arts (12.4%) and Activision (8.2%). The top 10 publishers together hold about 70% of sales.
 
 ![Global sales by release year](reports/figures/sales_by_year.png)
@@ -113,6 +113,7 @@ Run on the cleaned data before anything is loaded. If any fail, the pipeline rai
 
 - Sales figures are web estimates from vgchartz.com, not audited numbers.
 - Coverage ends in 2016, so recent platforms and years are incomplete.
+- vgchartz mainly tracks boxed retail sales, so the fall after 2008 probably reflects the move to digital downloads as well as a real drop in sales.
 - Some source values look wrong (for example a DS release in 1985). They are left as supplied and not corrected.
 - Local DuckDB only; there is no cloud deployment.
 

@@ -21,7 +21,7 @@ Small data engineering pipeline: raw CSV -> DuckDB bronze/silver/gold -> SQL ana
 - `reports/findings.md` and `reports/figures/*.png` are committed (the README links to them); regenerate with the pipeline.
 
 ## Gotchas
-- The data was scraped in 2016: years >= 2017 (`INCOMPLETE_YEAR_FROM`) are flagged `is_incomplete_year` and excluded from year-based analyses.
+- The data was scraped part-way through 2016: years >= 2016 (`INCOMPLETE_YEAR_FROM`) are flagged `is_incomplete_year` and excluded from year-based analyses.
 - 271 games have an unknown `Year`: it stays `NULL` (`Int64`), never 0. Report it separately.
 - Missing `Publisher` becomes `'Unknown'`.
 - Global_Sales vs the regional sum differs by up to 0.02 from rounding; tolerance is 0.025 (`quality.py`).
