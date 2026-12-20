@@ -1,5 +1,7 @@
 # Video Game Sales Analysis
 
+[![CI](https://github.com/L-Stanforth/video-game-sales-analysis/actions/workflows/ci.yml/badge.svg)](https://github.com/L-Stanforth/video-game-sales-analysis/actions/workflows/ci.yml)
+
 A small data engineering pipeline built on the Kaggle "Video Game Sales" dataset (16,598 game releases, where a release is one game on one platform, 1980-2020). It loads the raw CSV into a local DuckDB warehouse using a medallion layout (bronze, silver, gold), models the cleaned data as a star schema, checks data quality, runs SQL analyses and writes a findings report with charts. One command rebuilds everything, and re-running it gives the same result.
 
 ## Architecture
