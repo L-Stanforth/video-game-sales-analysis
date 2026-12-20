@@ -1,6 +1,6 @@
 import pandas as pd
 
-from vgsales.transform import clean, clean_year, fill_publisher, flag_incomplete_year, strip_text
+from vgsales.transform import clean, clean_year, fill_publisher, strip_text
 
 
 def test_year_is_nullable_int_with_no_zero_placeholder(raw_df):
