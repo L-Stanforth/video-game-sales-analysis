@@ -1,0 +1,28 @@
+"""Project-wide paths and constants. Paths are resolved from this file, never the cwd."""
+
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+RAW_CSV = PROJECT_ROOT / "data" / "raw" / "vgsales.csv"
+WAREHOUSE = PROJECT_ROOT / "data" / "processed" / "vgsales.duckdb"
+REPORTS_DIR = PROJECT_ROOT / "reports"
+FIGURES_DIR = REPORTS_DIR / "figures"
+SQL_DIR = PROJECT_ROOT / "sql"
+
+# The dataset was scraped from vgchartz.com in 2016, so later years are barely populated.
+INCOMPLETE_YEAR_FROM = 2017
+
+EXPECTED_COLUMNS = [
+    "Rank",
+    "Name",
+    "Platform",
+    "Year",
+    "Genre",
+    "Publisher",
+    "NA_Sales",
+    "EU_Sales",
+    "JP_Sales",
+    "Other_Sales",
+    "Global_Sales",
+]
+SALES_COLUMNS = ["NA_Sales", "EU_Sales", "JP_Sales", "Other_Sales", "Global_Sales"]
