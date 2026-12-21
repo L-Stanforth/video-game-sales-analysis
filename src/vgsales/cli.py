@@ -6,7 +6,7 @@ import sys
 from collections.abc import Sequence
 
 from vgsales import pipeline
-from vgsales.download import download_raw
+from vgsales.download import download_raw, verify_raw
 from vgsales.extract import DataLoadError
 from vgsales.quality import DataQualityError
 
@@ -30,6 +30,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         if args.command == "download":
             download_raw(force=args.force)
         elif args.command == "run":
+            verify_raw()
             pipeline.run()
     except (DataLoadError, DataQualityError) as exc:
         logging.getLogger(__name__).error("%s: %s", type(exc).__name__, exc)
