@@ -27,3 +27,17 @@ Small data engineering pipeline: raw CSV -> DuckDB bronze/silver/gold -> SQL ana
 - Missing `Publisher` becomes `'Unknown'`.
 - Global_Sales vs the regional sum differs by up to 0.02 from rounding; tolerance is 0.025 (`quality.py`).
 - Some platform first years look wrong in the source (e.g. DS in 1985); this is a source data issue, not fixed here.
+
+## Agent skills
+
+### Issue tracker
+
+Issues live in this repo's GitHub Issues, managed with the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Uses the five default triage labels (needs-triage, needs-info, ready-for-agent, ready-for-human, wontfix). See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root, created when first needed. See `docs/agents/domain.md`.
