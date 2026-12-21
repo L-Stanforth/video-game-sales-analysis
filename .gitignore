@@ -19,7 +19,7 @@ __pycache__/
 .DS_Store
 
 # Data: the Kaggle CSV is downloaded by `vgsales download`, never committed
-# (its licence doesn't allow redistribution)
+# (its licence doesn't clearly allow redistribution)
 data/raw/
 *.duckdb
 *.duckdb.wal
