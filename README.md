@@ -69,6 +69,7 @@ Python 3.12, pandas, DuckDB, matplotlib, pytest, ruff, uv, GitHub Actions.
 
 ```bash
 uv sync                 # install dependencies
+uv run vgsales download # fetch the Kaggle CSV into data/raw/ (SHA-256 checked)
 uv run vgsales run      # build the warehouse and write reports/
 uv run pytest           # run the tests
 uv run ruff check .     # lint
@@ -80,19 +81,20 @@ uv run ruff check .     # lint
 
 ```
 .
-├── data/raw/vgsales.csv        # source data
+├── data/raw/                   # Kaggle CSV, downloaded by `vgsales download` (not committed)
 ├── sql/
 │   ├── gold/                   # star schema DDL, run in filename order
 │   └── analysis/               # best year, genre by region, platform lifecycle, publisher share
 ├── src/vgsales/
 │   ├── config.py               # paths and constants
+│   ├── download.py             # fetch the Kaggle CSV and verify its SHA-256
 │   ├── extract.py              # read CSV, validate columns
 │   ├── transform.py            # pure pandas cleaning functions
 │   ├── quality.py              # data quality checks
 │   ├── load.py                 # DuckDB bronze/silver/gold build
 │   ├── report.py               # findings.md and charts
 │   ├── pipeline.py             # orchestration
-│   └── cli.py                  # `vgsales run`
+│   └── cli.py                  # `vgsales download | run`
 ├── tests/                      # pytest, small in-memory fixtures
 ├── reports/                    # findings.md and figures (committed)
 └── .github/workflows/ci.yml    # ruff + pytest + pipeline smoke test
@@ -109,7 +111,9 @@ Run on the cleaned data before anything is loaded. If any fail, the pipeline rai
 
 ## Dataset
 
-[Video Game Sales](https://www.kaggle.com/datasets/gregorut/videogamesales) by Gregory Smith on Kaggle, scraped from vgchartz.com in 2016. Check the licence on the Kaggle page before reusing the data.
+[Video Game Sales](https://www.kaggle.com/datasets/gregorut/videogamesales) by Gregory Smith on Kaggle, scraped from vgchartz.com in 2016.
+
+The CSV is **not committed** to this repository: its Kaggle licence is listed as "Unknown", so redistribution isn't clearly allowed. `uv run vgsales download` fetches it from Kaggle (no account or API token needed for public datasets) and checks it against a pinned SHA-256, so every run uses exactly the data behind `reports/findings.md`.
 
 ## Limitations
 
@@ -124,3 +128,7 @@ Run on the cleaned data before anything is loaded. If any fail, the pipeline rai
 - Move the warehouse to Azure SQL or a Microsoft Fabric lakehouse, with the infrastructure defined in Terraform or Bicep.
 - Orchestrate with Dagster or Azure Data Factory, with scheduling and alerting.
 - Add a Power BI report over the gold layer.
+
+## Licence
+
+The code is released under the [MIT licence](LICENSE). The dataset is not part of this repository and keeps its own terms (see [Dataset](#dataset)).
