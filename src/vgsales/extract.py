@@ -17,7 +17,7 @@ class DataLoadError(Exception):
 def load_raw(path: Path = RAW_CSV) -> pd.DataFrame:
     """Read the raw CSV unchanged, checking that all expected columns are present."""
     if not path.is_file():
-        raise DataLoadError(f"Raw data file not found: {path}")
+        raise DataLoadError(f"Raw data file not found: {path}. Run `vgsales download` first.")
     try:
         data = pd.read_csv(path)
     except pd.errors.EmptyDataError as exc:

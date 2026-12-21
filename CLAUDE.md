@@ -4,6 +4,7 @@ Small data engineering pipeline: raw CSV -> DuckDB bronze/silver/gold -> SQL ana
 
 ## Commands
 - Install: `uv sync`
+- Get the data: `uv run vgsales download` (Kaggle CSV, SHA-256 checked, not committed)
 - Run pipeline: `uv run vgsales run` (works from any directory; paths resolve from `config.py`)
 - Test: `uv run pytest` (add `-m slow` to select the real-CSV smoke test)
 - Lint/format: `uv run ruff check .` and `uv run ruff format .`

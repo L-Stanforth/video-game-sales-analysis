@@ -5,9 +5,27 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
-# Secrets and OS files
+# Secrets, keys and local tool settings
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+.claude/settings.local.json
+
+# OS files
 .DS_Store
+
+# Data: the Kaggle CSV is downloaded by `vgsales download`, never committed
+# (its licence doesn't allow redistribution)
+data/raw/
+*.duckdb
+*.duckdb.wal
+
+# Notebooks
+.ipynb_checkpoints/
 
 # Generated output (findings and figures are committed because the README links to them)
 data/processed/
