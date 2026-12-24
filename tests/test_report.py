@@ -12,9 +12,9 @@ def test_markdown_table():
     assert table.splitlines() == ["| a | b |", "| --- | --- |", "| 1 | x |"]
 
 
-def test_generate_report_writes_findings_and_figures(raw_df, silver_df, tmp_path):
+def test_generate_report_writes_findings_and_figures(silver_df, tmp_path):
     db_path = tmp_path / "r.duckdb"
-    build_warehouse(raw_df, silver_df, db_path=db_path, sql_dir=SQL_DIR)
+    build_warehouse(silver_df, db_path=db_path, sql_dir=SQL_DIR)
     findings = generate_report(
         db_path, tmp_path / "reports", tmp_path / "reports" / "figs", SQL_DIR
     )

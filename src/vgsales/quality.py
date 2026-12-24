@@ -12,6 +12,8 @@ logger = logging.getLogger(__name__)
 # regions can differ from the rounded Global_Sales by at most 0.02. On the real data the
 # largest gap is exactly 0.02, so 0.025 passes it with a margin and still catches real errors.
 SALES_TOLERANCE = 0.025
+# These become dimension keys, and a NULL key would drop the row from the fact table joins.
+REQUIRED_TEXT = ["Name", "Platform", "Genre", "Publisher"]
 MIN_YEAR = 1980
 MAX_YEAR = 2020
 
@@ -28,6 +30,16 @@ def check_rank_unique(data: pd.DataFrame) -> list[str]:
     duplicates = int(data["Rank"].dropna().duplicated().sum())
     if duplicates:
         failures.append(f"Rank has {duplicates} duplicate values")
+    return failures
+
+
+def check_required_text(data: pd.DataFrame) -> list[str]:
+    """Text columns that become dimension keys must not be missing or blank."""
+    failures = []
+    for column in REQUIRED_TEXT:
+        missing = int((data[column].isna() | (data[column] == "")).sum())
+        if missing:
+            failures.append(f"{column} has {missing} missing or blank values")
     return failures
 
 
@@ -66,6 +78,7 @@ def run_checks(data: pd.DataFrame) -> list[str]:
     failures: list[str] = []
     for check in (
         check_rank_unique,
+        check_required_text,
         check_sales_non_negative,
         check_global_matches_regions,
         check_year_range,

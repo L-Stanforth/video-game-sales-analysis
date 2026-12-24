@@ -44,7 +44,7 @@ erDiagram
 ```
 
 Design choices worth noting:
-- **Idempotent**: every table is built with `CREATE OR REPLACE`, so repeated runs are safe.
+- **Idempotent and atomic**: every table is built with `CREATE OR REPLACE`, so repeated runs are safe. Silver and gold are built in one transaction, so a failed run leaves the last good version in place.
 - **SQL kept in `.sql` files**, not buried in Python, so the modelling is easy to review.
 - **No fake values**: unknown years stay `NULL` (nullable `Int64`) instead of a `0` placeholder, and missing publishers become `Unknown`.
 - **Incomplete years flagged**: the data was scraped part-way through 2016, so 2016 is only partly covered and 2017 onwards has just 4 rows. Those are flagged `is_incomplete_year` and excluded from year-based analyses.
@@ -72,7 +72,7 @@ uv sync                 # install dependencies
 uv run vgsales download # fetch the Kaggle CSV into data/raw/ (SHA-256 checked)
 uv run vgsales run      # build the warehouse and write reports/
 uv run pytest           # run the tests
-uv run ruff check .     # lint
+uv run ruff check . && uv run ruff format --check .  # lint and formatting
 ```
 
 `uv run vgsales run` works from any directory. Use `--log-level DEBUG` for more detail. The warehouse is written to `data/processed/vgsales.duckdb` (gitignored); open it with the DuckDB CLI or any DuckDB client to explore.
@@ -102,12 +102,15 @@ uv run ruff check .     # lint
 
 ## Data quality checks
 
-Run on the cleaned data before anything is loaded. If any fail, the pipeline raises `DataQualityError` and stops.
+Run on the cleaned data before silver and gold are built. If any fail, the pipeline raises `DataQualityError` and stops. The raw data is already in bronze by then, so a failed run can be inspected.
 
 - `Rank` is present and unique.
+- `Name`, `Platform`, `Genre` and `Publisher` are never missing or blank, because each one is used to join to a dimension.
 - Sales columns are non-negative.
 - `Global_Sales` equals NA + EU + JP + Other within 0.025. Each figure is rounded to 2 decimal places, so the largest gap in the real data is 0.02.
 - Known years fall between 1980 and 2020.
+
+After gold is built, a reconciliation check stops the run if `fact_sales` and silver have different row counts. CI also fails if the committed `reports/findings.md` no longer matches what the code produces.
 
 ## Dataset
 
@@ -121,6 +124,7 @@ The CSV is **not committed** to this repository: its Kaggle licence is listed as
 - Coverage ends in 2016, so recent platforms and years are incomplete.
 - vgchartz mainly tracks boxed retail sales, so the fall after 2008 probably reflects the move to digital downloads as well as a real drop in sales.
 - Some source values look wrong (for example a DS release in 1985). They are left as supplied and not corrected.
+- Two games appear twice for the same platform and year (for example Madden NFL 13 on PS3, with 2.56 and 0.01 million sales). Both rows are kept, because the source doesn't say which is right.
 - Local DuckDB only; there is no cloud deployment.
 
 ## Next steps

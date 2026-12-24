@@ -44,6 +44,13 @@ def test_unknown_year_allowed(silver_df):
     assert quality.check_year_range(silver_df) == []
 
 
+@pytest.mark.parametrize("column", ["Name", "Platform", "Genre", "Publisher"])
+@pytest.mark.parametrize("value", [None, ""])
+def test_missing_text_caught(silver_df, column, value):
+    silver_df.loc[0, column] = value
+    assert quality.run_checks(silver_df) == [f"{column} has 1 missing or blank values"]
+
+
 def test_validate_raises_on_failure(silver_df):
     silver_df.loc[0, "NA_Sales"] = -1.0
     with pytest.raises(DataQualityError):
