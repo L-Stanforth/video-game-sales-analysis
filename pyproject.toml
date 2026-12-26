@@ -1,6 +1,6 @@
 [project]
 name = "vgsales"
-version = "0.1.0"
+version = "1.0.0"
 description = "Video game sales pipeline: CSV -> DuckDB bronze/silver/gold -> SQL analyses and report"
 readme = "README.md"
 requires-python = ">=3.12"
