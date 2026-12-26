@@ -1,4 +1,4 @@
-"""Orchestrates extract -> transform -> quality -> load -> report."""
+"""Orchestrates extract -> bronze -> transform -> quality -> silver and gold -> report."""
 
 import logging
 from pathlib import Path

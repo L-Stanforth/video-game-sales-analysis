@@ -6,7 +6,7 @@ from pathlib import Path
 import duckdb
 import pandas as pd
 
-from vgsales.config import SQL_DIR, WAREHOUSE
+from vgsales.config import SQL_DIR
 from vgsales.quality import DataQualityError
 
 logger = logging.getLogger(__name__)
@@ -19,16 +19,13 @@ def run_sql_file(con: duckdb.DuckDBPyConnection, path: Path) -> duckdb.DuckDBPyC
     return con.execute(path.read_text())
 
 
-def load_bronze(bronze: pd.DataFrame, db_path: Path = WAREHOUSE) -> None:
+def load_bronze(bronze: pd.DataFrame, db_path: Path) -> None:
     """Write the raw data as-is, before any checks, so a failed run can be inspected."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect(str(db_path))
-    try:
+    with duckdb.connect(str(db_path)) as con:
         con.execute("CREATE SCHEMA IF NOT EXISTS bronze")
         con.register("bronze_df", bronze)
         con.execute("CREATE OR REPLACE TABLE bronze.vgsales AS SELECT * FROM bronze_df")
-    finally:
-        con.close()
 
 
 def check_fact_matches_silver(con: duckdb.DuckDBPyConnection) -> None:
@@ -39,17 +36,14 @@ def check_fact_matches_silver(con: duckdb.DuckDBPyConnection) -> None:
         raise DataQualityError(f"{silver_rows} silver rows became {fact_rows} fact rows")
 
 
-def build_warehouse(
-    silver: pd.DataFrame, db_path: Path = WAREHOUSE, sql_dir: Path = SQL_DIR
-) -> None:
+def build_warehouse(silver: pd.DataFrame, db_path: Path, sql_dir: Path = SQL_DIR) -> None:
     """Write the silver table, then run sql/gold/*.sql in order.
 
     Every statement is CREATE OR REPLACE, so running this twice gives the same result. It all
     happens in one transaction, so a failure leaves the last good silver and gold in place.
     """
     db_path.parent.mkdir(parents=True, exist_ok=True)
-    con = duckdb.connect(str(db_path))
-    try:
+    with duckdb.connect(str(db_path)) as con:
         con.register("silver_df", silver)
         con.begin()
         for schema in ("silver", "gold"):
@@ -63,5 +57,3 @@ def build_warehouse(
         for table in GOLD_TABLES:
             count = con.execute(f"SELECT COUNT(*) FROM gold.{table}").fetchone()[0]
             logger.info("gold.%s: %d rows", table, count)
-    finally:
-        con.close()

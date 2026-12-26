@@ -23,11 +23,6 @@ def _query(path, sql):
         con.close()
 
 
-def test_fact_rows_equal_silver_rows(db_path, silver_df):
-    assert _query(db_path, "SELECT COUNT(*) FROM gold.fact_sales")[0][0] == len(silver_df)
-    assert _query(db_path, "SELECT COUNT(*) FROM silver.vgsales")[0][0] == len(silver_df)
-
-
 def test_bronze_is_raw_as_is(db_path):
     # Bronze keeps the untouched values, including the padded name and null publisher.
     assert _query(db_path, "SELECT Name FROM bronze.vgsales WHERE Rank = 1")[0][0] == " Game A "

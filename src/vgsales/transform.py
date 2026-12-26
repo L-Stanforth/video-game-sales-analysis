@@ -2,9 +2,7 @@
 
 import pandas as pd
 
-from vgsales.config import INCOMPLETE_YEAR_FROM
-
-TEXT_COLUMNS = ["Name", "Platform", "Genre", "Publisher"]
+from vgsales.config import INCOMPLETE_YEAR_FROM, TEXT_COLUMNS
 
 
 def strip_text(data: pd.DataFrame) -> pd.DataFrame:

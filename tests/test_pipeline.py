@@ -1,5 +1,3 @@
-"""End-to-end guard behaviour of the pipeline, on the small fixture and a temporary warehouse."""
-
 import duckdb
 import pytest
 

@@ -4,7 +4,7 @@ import logging
 
 import pandas as pd
 
-from vgsales.config import SALES_COLUMNS
+from vgsales.config import SALES_COLUMNS, TEXT_COLUMNS
 
 logger = logging.getLogger(__name__)
 
@@ -12,8 +12,6 @@ logger = logging.getLogger(__name__)
 # regions can differ from the rounded Global_Sales by at most 0.02. On the real data the
 # largest gap is exactly 0.02, so 0.025 passes it with a margin and still catches real errors.
 SALES_TOLERANCE = 0.025
-# These become dimension keys, and a NULL key would drop the row from the fact table joins.
-REQUIRED_TEXT = ["Name", "Platform", "Genre", "Publisher"]
 MIN_YEAR = 1980
 MAX_YEAR = 2020
 
@@ -36,7 +34,7 @@ def check_rank_unique(data: pd.DataFrame) -> list[str]:
 def check_required_text(data: pd.DataFrame) -> list[str]:
     """Text columns that become dimension keys must not be missing or blank."""
     failures = []
-    for column in REQUIRED_TEXT:
+    for column in TEXT_COLUMNS:
         missing = int((data[column].isna() | (data[column] == "")).sum())
         if missing:
             failures.append(f"{column} has {missing} missing or blank values")
