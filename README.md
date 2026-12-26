@@ -157,11 +157,13 @@ The CSV is **not committed** to this repository: its Kaggle licence is listed as
 - Two games appear twice for the same platform and year (for example Madden NFL 13 on PS3, with 2.56 and 0.01 million sales). Both rows are kept, because the source doesn't say which is right.
 - Everything runs locally or in CI; there is no cloud deployment.
 
-## Next steps
+## Out of scope, and why
 
-- Move the warehouse to Azure SQL or a Microsoft Fabric lakehouse, with the infrastructure defined in Terraform or Bicep.
-- Orchestrate with Dagster or Azure Data Factory, with scheduling and alerting.
-- Add a Power BI report over the gold layer.
+This project is finished. These were considered and left out:
+
+- **Cloud deployment:** everything runs for free on a laptop and in CI. The publish step takes a connection string, so Azure SQL is the natural next target, but it hasn't been tested there.
+- **Orchestration and scheduling:** the dataset never changes, so there is nothing to schedule. [quote-to-cash-lakehouse](https://github.com/L-Stanforth/quote-to-cash-lakehouse) shows orchestration with Dagster.
+- **A Power BI report:** Power BI Desktop only runs on Windows, and this was built on a Mac. The T-SQL views are ready for one to connect to.
 
 ## Licence
 
