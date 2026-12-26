@@ -36,3 +36,24 @@ jobs:
       # PNG bytes can differ between operating systems.
       - name: Check the committed findings are up to date
         run: git diff --exit-code reports/findings.md
+      # Pinned by digest, like the actions. The password is random and dies with the runner.
+      - name: Start SQL Server
+        env:
+          IMAGE: mcr.microsoft.com/mssql/server@sha256:8b39805405ae65bd6342cc9e848ee8fe33f7af819b85899654610c368ebfb901 # 17.0.5075.4
+        run: |
+          export MSSQL_SA_PASSWORD="Ci1!$(openssl rand -hex 16)"
+          echo "::add-mask::$MSSQL_SA_PASSWORD"
+          docker run -d --name vgsales-sql -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD -p 127.0.0.1:1433:1433 "$IMAGE"
+          for attempt in $(seq 30); do
+            if docker exec vgsales-sql sh -c '/opt/mssql-tools18/bin/sqlcmd -C -b -U sa -P "$MSSQL_SA_PASSWORD" -Q "CREATE DATABASE vgsales"'; then
+              echo "VGSALES_SQLSERVER=Server=127.0.0.1,1433;Database=vgsales;UID=sa;PWD=$MSSQL_SA_PASSWORD;Encrypt=yes;TrustServerCertificate=yes" >> "$GITHUB_ENV"
+              exit 0
+            fi
+            sleep 2
+          done
+          docker logs vgsales-sql
+          exit 1
+      - name: Install the libraries the SQL Server driver needs
+        run: sudo apt-get update -q && sudo apt-get install -y -q libltdl7 libkrb5-3 libgssapi-krb5-2
+      - name: Publish to SQL Server and compare it with DuckDB
+        run: uv run pytest -rs tests/test_publish.py
