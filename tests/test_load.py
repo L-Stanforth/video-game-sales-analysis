@@ -2,14 +2,16 @@ import duckdb
 import pytest
 
 from vgsales.config import SQL_DIR
-from vgsales.load import GOLD_TABLES, build_warehouse
+from vgsales.load import GOLD_TABLES, build_warehouse, load_bronze
+from vgsales.quality import DataQualityError
 from vgsales.report import run_analysis
 
 
 @pytest.fixture
 def db_path(raw_df, silver_df, tmp_path):
     path = tmp_path / "test.duckdb"
-    build_warehouse(raw_df, silver_df, db_path=path, sql_dir=SQL_DIR)
+    load_bronze(raw_df, db_path=path)
+    build_warehouse(silver_df, db_path=path, sql_dir=SQL_DIR)
     return path
 
 
@@ -65,13 +67,22 @@ def test_unknown_year_game_kept_with_null_year(db_path):
     assert rows == [(None,)]
 
 
-def test_running_twice_is_idempotent(raw_df, silver_df, tmp_path):
+def test_running_twice_is_idempotent(silver_df, tmp_path):
     path = tmp_path / "twice.duckdb"
     counts = []
     for _ in range(2):
-        build_warehouse(raw_df, silver_df, db_path=path, sql_dir=SQL_DIR)
+        build_warehouse(silver_df, db_path=path, sql_dir=SQL_DIR)
         counts.append([_query(path, f"SELECT COUNT(*) FROM gold.{t}")[0][0] for t in GOLD_TABLES])
     assert counts[0] == counts[1]
+
+
+def test_lost_fact_row_stops_the_build_and_keeps_the_last_good_gold(db_path, silver_df):
+    broken = silver_df.copy()
+    broken.loc[0, "Genre"] = None  # NULL never matches in the join, so the fact row vanishes
+    with pytest.raises(DataQualityError, match="6 silver rows.*5 fact rows"):
+        build_warehouse(broken, db_path=db_path, sql_dir=SQL_DIR)
+    assert _query(db_path, "SELECT COUNT(*) FROM gold.fact_sales")[0][0] == len(silver_df)
+    assert _query(db_path, "SELECT COUNT(Genre) FROM silver.vgsales")[0][0] == len(silver_df)
 
 
 def test_best_year_sql_on_fixture(db_path):
@@ -86,12 +97,12 @@ def test_best_year_sql_on_fixture(db_path):
     assert result["unknown_year_global_sales_m"] == pytest.approx(3.5)
 
 
-def test_best_year_ignores_incomplete_years(raw_df, silver_df, tmp_path):
+def test_best_year_ignores_incomplete_years(raw_df, tmp_path):
     from vgsales.transform import clean
 
     raw_df.loc[4, "Global_Sales"] = 500.0  # the 2017 game would win if not excluded
     path = tmp_path / "incomplete.duckdb"
-    build_warehouse(raw_df, clean(raw_df), db_path=path, sql_dir=SQL_DIR)
+    build_warehouse(clean(raw_df), db_path=path, sql_dir=SQL_DIR)
     con = duckdb.connect(str(path), read_only=True)
     try:
         assert run_analysis(con, "best_year").iloc[0]["top_year"] == 2006
