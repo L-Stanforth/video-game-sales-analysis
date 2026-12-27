@@ -4,6 +4,7 @@ import pandas as pd
 import pytest
 
 from vgsales.config import EXPECTED_COLUMNS
+from vgsales.transform import clean
 
 
 @pytest.fixture
@@ -23,6 +24,4 @@ def raw_df() -> pd.DataFrame:
 @pytest.fixture
 def silver_df(raw_df: pd.DataFrame) -> pd.DataFrame:
     """The raw fixture after cleaning."""
-    from vgsales.transform import clean
-
     return clean(raw_df)

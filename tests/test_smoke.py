@@ -6,7 +6,6 @@ from vgsales.quality import validate
 from vgsales.transform import clean
 
 
-@pytest.mark.slow
 @pytest.mark.skipif(not RAW_CSV.exists(), reason="run `vgsales download` first")
 def test_real_csv_loads_cleans_and_passes_quality():
     silver = clean(load_raw(RAW_CSV))

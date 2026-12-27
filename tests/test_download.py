@@ -38,19 +38,11 @@ def test_extract_csv_rejects_non_zip():
         download.extract_csv(b"<html>not a zip</html>", "data.csv", CSV_SHA)
 
 
-class FakeResponse(io.BytesIO):
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        return False
-
-
 def test_download_raw_writes_file(tmp_path, monkeypatch):
     dest = tmp_path / "raw" / "data.csv"
     archive = make_zip("data.csv", CSV_BYTES)
     monkeypatch.setattr(
-        download.urllib.request, "urlopen", lambda url, timeout: FakeResponse(archive)
+        download.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(archive)
     )
     monkeypatch.setattr(download, "EXPECTED_SHA256", CSV_SHA)
     assert download.download_raw(dest) == dest
@@ -86,7 +78,7 @@ def test_download_raw_force_replaces_existing_file(tmp_path, monkeypatch):
     dest.write_bytes(b"edited")
     archive = make_zip("data.csv", CSV_BYTES)
     monkeypatch.setattr(
-        download.urllib.request, "urlopen", lambda url, timeout: FakeResponse(archive)
+        download.urllib.request, "urlopen", lambda url, timeout: io.BytesIO(archive)
     )
     monkeypatch.setattr(download, "EXPECTED_SHA256", CSV_SHA)
     download.download_raw(dest, force=True)

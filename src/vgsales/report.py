@@ -7,22 +7,19 @@ import duckdb
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import pandas as pd
 
-from vgsales.config import FIGURES_DIR, REPORTS_DIR, SQL_DIR  # noqa: E402
-from vgsales.load import run_sql_file  # noqa: E402
+from vgsales.config import REPORTS_DIR, SQL_DIR
 
 logger = logging.getLogger(__name__)
 
 ANALYSES = ["best_year", "genre_by_region", "platform_lifecycle", "publisher_share"]
 
 
-def run_analysis(
-    con: duckdb.DuckDBPyConnection, name: str, sql_dir: Path = SQL_DIR
-) -> pd.DataFrame:
+def run_analysis(con: duckdb.DuckDBPyConnection, name: str) -> pd.DataFrame:
     """Run sql/analysis/<name>.sql and return the result as a DataFrame."""
-    return run_sql_file(con, sql_dir / "analysis" / f"{name}.sql").df()
+    return con.execute((SQL_DIR / "analysis" / f"{name}.sql").read_text()).df()
 
 
 def to_markdown_table(frame: pd.DataFrame) -> str:
@@ -34,17 +31,6 @@ def to_markdown_table(frame: pd.DataFrame) -> str:
         for row in frame.itertuples(index=False)
     ]
     return "\n".join([header, divider, *rows])
-
-
-def _bar_chart(frame: pd.DataFrame, x: str, y: str, title: str, ylabel: str, path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(8, 4.5))
-    ax.bar(frame[x].astype(str), frame[y], color="#2a6f97")
-    ax.set_title(title)
-    ax.set_ylabel(ylabel)
-    ax.tick_params(axis="x", rotation=45)
-    fig.tight_layout()
-    fig.savefig(path, dpi=120)
-    plt.close(fig)
 
 
 def make_figures(
@@ -87,15 +73,15 @@ def make_figures(
     plt.close(ax.figure)
 
     publishers = results["publisher_share"]
+    fig, ax = plt.subplots(figsize=(8, 4.5))
+    ax.bar(publishers["publisher"].astype(str), publishers["share_pct"], color="#2a6f97")
+    ax.set_title("Top 10 publishers: share of global sales")
+    ax.set_ylabel("Share of global sales (%)")
+    ax.tick_params(axis="x", rotation=45)
+    fig.tight_layout()
     publisher_path = figures_dir / "publisher_share.png"
-    _bar_chart(
-        publishers,
-        "publisher",
-        "share_pct",
-        "Top 10 publishers: share of global sales",
-        "Share of global sales (%)",
-        publisher_path,
-    )
+    fig.savefig(publisher_path, dpi=120)
+    plt.close(fig)
     return [sales_path, genre_path, publisher_path]
 
 
@@ -142,19 +128,11 @@ def build_findings(results: dict[str, pd.DataFrame], figure_names: list[str]) ->
     return "\n".join(lines)
 
 
-def generate_report(
-    db_path: Path,
-    reports_dir: Path = REPORTS_DIR,
-    figures_dir: Path = FIGURES_DIR,
-    sql_dir: Path = SQL_DIR,
-) -> Path:
+def generate_report(db_path: Path, reports_dir: Path = REPORTS_DIR) -> Path:
     """Run every analysis against the warehouse and write findings.md plus charts."""
-    con = duckdb.connect(str(db_path), read_only=True)
-    try:
-        results = {name: run_analysis(con, name, sql_dir) for name in ANALYSES}
-        figures = make_figures(con, results, figures_dir)
-    finally:
-        con.close()
+    with duckdb.connect(str(db_path), read_only=True) as con:
+        results = {name: run_analysis(con, name) for name in ANALYSES}
+        figures = make_figures(con, results, reports_dir / "figures")
     reports_dir.mkdir(parents=True, exist_ok=True)
     findings = reports_dir / "findings.md"
     findings.write_text(build_findings(results, [path.name for path in figures]))
