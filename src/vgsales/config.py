@@ -26,4 +26,5 @@ EXPECTED_COLUMNS = [
     "Other_Sales",
     "Global_Sales",
 ]
+TEXT_COLUMNS = ["Name", "Platform", "Genre", "Publisher"]
 SALES_COLUMNS = ["NA_Sales", "EU_Sales", "JP_Sales", "Other_Sales", "Global_Sales"]

@@ -10,7 +10,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import pandas as pd  # noqa: E402
 
-from vgsales.config import FIGURES_DIR, REPORTS_DIR, SQL_DIR, WAREHOUSE  # noqa: E402
+from vgsales.config import FIGURES_DIR, REPORTS_DIR, SQL_DIR  # noqa: E402
 from vgsales.load import run_sql_file  # noqa: E402
 
 logger = logging.getLogger(__name__)
@@ -143,7 +143,7 @@ def build_findings(results: dict[str, pd.DataFrame], figure_names: list[str]) ->
 
 
 def generate_report(
-    db_path: Path = WAREHOUSE,
+    db_path: Path,
     reports_dir: Path = REPORTS_DIR,
     figures_dir: Path = FIGURES_DIR,
     sql_dir: Path = SQL_DIR,
