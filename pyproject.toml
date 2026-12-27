@@ -30,7 +30,6 @@ select = ["E", "F", "I", "B", "UP"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-markers = ["slow: smoke tests that use the full CSV"]
 
 [dependency-groups]
 dev = [

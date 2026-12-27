@@ -6,7 +6,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[2]
 RAW_CSV = PROJECT_ROOT / "data" / "raw" / "vgsales.csv"
 WAREHOUSE = PROJECT_ROOT / "data" / "processed" / "vgsales.duckdb"
 REPORTS_DIR = PROJECT_ROOT / "reports"
-FIGURES_DIR = REPORTS_DIR / "figures"
 SQL_DIR = PROJECT_ROOT / "sql"
 
 # The dataset was scraped from vgchartz.com part-way through 2016: 2016 itself is only partly

@@ -15,24 +15,19 @@ def strip_text(data: pd.DataFrame) -> pd.DataFrame:
 
 def clean_year(data: pd.DataFrame) -> pd.DataFrame:
     """Convert Year to nullable Int64. Unknown years stay as <NA>, not a 0 placeholder."""
-    result = data.copy()
-    result["Year"] = pd.to_numeric(result["Year"], errors="coerce").astype("Int64")
-    return result
+    return data.assign(Year=pd.to_numeric(data["Year"], errors="coerce").astype("Int64"))
 
 
 def fill_publisher(data: pd.DataFrame) -> pd.DataFrame:
     """Replace missing or blank publishers with 'Unknown'."""
-    result = data.copy()
-    publisher = result["Publisher"].astype("string").str.strip()
-    result["Publisher"] = publisher.mask(publisher == "").fillna("Unknown")
-    return result
+    publisher = data["Publisher"].astype("string").str.strip()
+    return data.assign(Publisher=publisher.mask(publisher == "").fillna("Unknown"))
 
 
 def flag_incomplete_year(data: pd.DataFrame, from_year: int = INCOMPLETE_YEAR_FROM) -> pd.DataFrame:
     """Add is_incomplete_year: True when Year >= from_year (False when Year is unknown)."""
-    result = data.copy()
-    result["is_incomplete_year"] = (result["Year"] >= from_year).fillna(False).astype(bool)
-    return result
+    is_incomplete_year = (data["Year"] >= from_year).fillna(False).astype(bool)
+    return data.assign(is_incomplete_year=is_incomplete_year)
 
 
 def clean(data: pd.DataFrame) -> pd.DataFrame:

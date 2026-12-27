@@ -14,11 +14,6 @@ logger = logging.getLogger(__name__)
 GOLD_TABLES = ["dim_platform", "dim_genre", "dim_publisher", "dim_game", "fact_sales"]
 
 
-def run_sql_file(con: duckdb.DuckDBPyConnection, path: Path) -> duckdb.DuckDBPyConnection:
-    """Execute one SQL file and return the connection (use .df() on it for query results)."""
-    return con.execute(path.read_text())
-
-
 def load_bronze(bronze: pd.DataFrame, db_path: Path) -> None:
     """Write the raw data as-is, before any checks, so a failed run can be inspected."""
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -36,10 +31,10 @@ def check_fact_matches_silver(con: duckdb.DuckDBPyConnection) -> None:
         raise DataQualityError(f"{silver_rows} silver rows became {fact_rows} fact rows")
 
 
-def build_warehouse(silver: pd.DataFrame, db_path: Path, sql_dir: Path = SQL_DIR) -> None:
+def build_warehouse(silver: pd.DataFrame, db_path: Path) -> None:
     """Write the silver table, then run sql/gold/*.sql in order.
 
-    Every statement is CREATE OR REPLACE, so running this twice gives the same result. It all
+    Every table is CREATE OR REPLACE, so running this twice gives the same result. It all
     happens in one transaction, so a failure leaves the last good silver and gold in place.
     """
     db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -49,9 +44,9 @@ def build_warehouse(silver: pd.DataFrame, db_path: Path, sql_dir: Path = SQL_DIR
         for schema in ("silver", "gold"):
             con.execute(f"CREATE SCHEMA IF NOT EXISTS {schema}")
         con.execute("CREATE OR REPLACE TABLE silver.vgsales AS SELECT * FROM silver_df")
-        for path in sorted((sql_dir / "gold").glob("*.sql")):
+        for path in sorted((SQL_DIR / "gold").glob("*.sql")):
             logger.info("Running %s", path.name)
-            run_sql_file(con, path)
+            con.execute(path.read_text())
         check_fact_matches_silver(con)
         con.commit()  # closing without this rolls everything back
         for table in GOLD_TABLES:
